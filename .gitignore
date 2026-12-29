@@ -36,3 +36,5 @@ Thumbs.db
 # Temp files used by tooling — never commit
 .commit-msg.tmp
 *.tmp.md
+test-results/
+playwright-report/

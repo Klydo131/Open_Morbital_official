@@ -40,6 +40,8 @@ runtime bundle.
 
 | Component | License |
 |---|---|
+| `vitest` | MIT |
+| `@playwright/test` | Apache-2.0 |
 | `vite` | MIT |
 | `@vitejs/plugin-react` | MIT |
 | `vite-plugin-pwa` | MIT |
