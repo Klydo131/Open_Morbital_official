@@ -10,6 +10,14 @@ export type UpdateEntry = {
 
 export const ALL_UPDATES: UpdateEntry[] = [
   {
+    id: 'u-20261229-tuner',
+    date: '2026-12-29',
+    title: 'A Tuner',
+    body: 'Tune a guitar, ukulele, bass, violin, banduria or laud. The dial shows how far, and words say which way to turn. The microphone is on only while you tune; nothing is recorded or sent.',
+    tag: 'new',
+    milestone: true,
+  },
+  {
     id: 'u-20260513-navfix',
     date: '2026-05-13',
     title: 'Swipe & Arrow Navigation',

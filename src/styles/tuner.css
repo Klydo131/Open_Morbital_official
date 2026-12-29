@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* A radio dial: the paper scale slides under a fixed red line. */
+.mb-tuner { display: flex; flex-direction: column; align-items: stretch; gap: 16px; box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px; color: var(--sonata-text); }
+.mb-tuner p { margin: 0; }
+.mb-tuner__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mb-tuner__head h1 { margin: 0; font-size: 24px; }
+.mb-tuner__pick { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--sonata-muted); }
+.mb-tuner__pick select { min-height: 44px; padding: 0 12px; border: 1px solid var(--sonata-border); border-radius: var(--sonata-radius-sm); background: var(--sonata-panel); color: var(--sonata-text); font: inherit; font-size: 16px; }
+.mb-tuner__face { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0 16px; border: 1px solid var(--sonata-border); border-radius: var(--sonata-radius-lg); background: var(--sonata-panel); }
+.mb-tuner__note { font-size: clamp(84px, 26vw, 132px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.mb-tuner__note sub { font-size: 0.3em; font-weight: 500; color: var(--sonata-muted); vertical-align: baseline; }
+.mb-tuner__dial { position: relative; align-self: stretch; height: 92px; overflow: hidden; border-block: 1px solid var(--sonata-border); background: var(--mb-paper); }
+.mb-tuner__dial svg { display: block; width: 100%; height: 84px; overflow: visible; }
+.mb-tuner__tape { transition: transform 110ms linear, opacity 200ms; }
+.mb-tuner__tape line { stroke: var(--mb-walnut-soft); stroke-width: 1.5px; }
+.mb-tuner__tape .mb-tuner__zero { stroke: var(--mb-walnut); stroke-width: 4px; }
+.mb-tuner__goal { fill: var(--mb-rule); stroke: var(--mb-walnut-soft); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.mb-tuner__line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--mb-signal); }
+.mb-tuner--in .mb-tuner__dial { box-shadow: inset 0 0 0 4px var(--mb-signal); }
+.mb-tuner__low, .mb-tuner__high { position: absolute; bottom: 4px; font-size: 13px; font-weight: 600; color: var(--mb-walnut-soft); background: var(--mb-paper); padding: 0 4px; border-radius: 4px; }
+.mb-tuner__low { left: 8px; } .mb-tuner__high { right: 8px; }
+.mb-tuner__words { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 0 12px; font-size: 24px; font-weight: 700; text-align: center; }
+.mb-tuner__hz { min-height: 20px; font-size: 14px; color: var(--sonata-muted); font-variant-numeric: tabular-nums; }
+.mb-tuner__spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mb-tuner__strings { display: flex; gap: 8px; }
+.mb-tuner__strings button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 0; font-size: 19px; font-weight: 700; }
+.mb-tuner button { border: 1px solid var(--sonata-dim); border-radius: var(--sonata-radius-md); background: var(--sonata-panel); color: var(--sonata-text); font-family: inherit; cursor: pointer; }
+.mb-tuner button:focus-visible, .mb-tuner select:focus-visible { outline: 3px solid var(--mb-signal); outline-offset: 2px; }
+.mb-tuner button:disabled { opacity: 0.5; cursor: default; }
+.mb-tuner__strings .is-on { border-color: var(--sonata-text); box-shadow: inset 0 0 0 1px var(--sonata-text); }
+.mb-tuner__strings [aria-pressed='true'] { background: var(--sonata-text); color: var(--sonata-bg); }
+.mb-tuner__acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.mb-tuner__acts button { flex: 1 1 150px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; font-size: 16px; font-weight: 600; }
+.mb-tuner .mb-tuner__go { border-color: var(--mb-signal); background: var(--mb-signal); color: var(--mb-paper); }
+.mb-tuner__pitch { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; }
+.mb-tuner__pitch output { min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+.mb-tuner__pitch button { min-width: 44px; min-height: 44px; font-size: 18px; }
+.mb-tuner__pitch .mb-tuner__std { padding: 0 12px; font-size: 14px; }
+.mb-tuner__problem { padding: 12px; border: 1px solid var(--mb-signal); border-radius: var(--sonata-radius-sm); font-size: 15px; }
+.mb-tuner__promise { font-size: 14px; text-align: center; color: var(--sonata-muted); }
+/* A phone lying on its side: note and dial beside each other. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .mb-tuner { max-width: 760px; gap: 8px; padding: 6px 16px; }
+  .mb-tuner__head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mb-tuner__head { order: 2; justify-content: center; }
+  .mb-tuner__face { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 2px 12px; padding: 6px 10px; }
+  .mb-tuner__note { grid-row: span 3; font-size: 72px; text-align: center; }
+  .mb-tuner__dial { align-self: auto; height: 56px; }
+  .mb-tuner__dial svg { height: 56px; }
+  .mb-tuner__words { font-size: 20px; min-height: 28px; }
+  .mb-tuner__hz { text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .mb-tuner__tape { transition: none; } }
+/* The thumb needs room even on a folded phone: strings in two rows. */
+@media (max-width: 319px) { .mb-tuner { padding: 12px 10px; } .mb-tuner__strings { flex-wrap: wrap; } .mb-tuner__strings button { flex-basis: 30%; } }

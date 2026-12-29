@@ -10,12 +10,14 @@ Open Morbital is a local-first retro-wave music player that runs in the browser.
 - Provides an offline-capable PWA build for supported browsers.
 - Includes online radio and shuffled playback from saved tracks.
 - Stores workspace documents locally: PDF, Word, Excel, PowerPoint, TXT, CSV, and ZIP.
+- Tunes guitar, ukulele, bass, violin, banduria, laud and any single note, with the device's microphone.
 - Supports dark and light themes.
 
 ## Privacy And Safety
 
 - Local files stay on the user's device unless the user explicitly opens an external URL.
 - The app has no built-in analytics, telemetry, login, or cloud upload flow.
+- The microphone is used by the tuner only, while it is open and started. Nothing is recorded or sent.
 - YouTube playback and online radio contact their external providers when those features are used.
 - Workspace documents are limited to known document/archive extensions and files up to 100 MB.
 - Saved media files are limited to supported media types and files up to 500 MB.
@@ -55,7 +57,7 @@ CSS tokens live in [`src/styles/tokens.css`](./src/styles/tokens.css). The seven
 
 ## Requirements
 
-- Node.js 20 or newer.
+- Node.js 22 or newer.
 - npm, which is included with Node.js.
 - A modern browser such as Chrome, Edge, Firefox, or Safari.
 

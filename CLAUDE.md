@@ -34,6 +34,7 @@ src/
 │   ├── mobile/               Mobile-specific tab views (Library, Queue, Settings, Vault, Tutorial, UpdatesPopover)
 │   ├── import/               DropZone, ImportMusicPanel
 │   ├── queue/                QueueItem
+│   ├── tuner/                TunerPanel
 │   ├── bluetooth/            BluetoothPanel (Web Share + Web Bluetooth — opt-in)
 │   └── shared/               ConfirmDialog, Toast, UpdatesPanel, UpdateHistoryModal, FeedbackPanel, KeyboardHelp
 │
@@ -45,6 +46,7 @@ src/
 │   ├── storage/              db (track metadata, Dexie), vaultDb (Pod persistent library), sessionQueue,
 │   │                         useStorageEstimate, useContentStorage
 │   ├── download/             downloadTrack (save-as helper)
+│   ├── tuner/                pitch, steady, instruments, listen (the microphone)
 │   └── keyboard/             useGlobalShortcuts (Space, arrows, M, S, R, ?, Esc)
 │
 ├── store/
@@ -168,6 +170,17 @@ Sonata aliases (used by every component): `--sonata-bg`, `--sonata-panel`, `--so
 | Esc | Close any overlay |
 
 Inputs (`<input>`, `<textarea>`, `contenteditable`) are ignored — typing in the library search will not pause playback.
+
+## Tuner
+
+- `core/tuner/pitch.ts` finds one note: McLeod's method for which note, then the phase of each overtone for how exactly. It reads the last third of a second and keeps nothing.
+- `core/tuner/steady.ts` keeps the reading calm; `core/tuner/instruments.ts` holds the tunings and the words; `core/tuner/listen.ts` is the only place that opens the microphone.
+- "In tune" is within 3 cents, about what people can hear.
+- The microphone opens on Start only and must always be released: Stop, leaving the tuner, hiding the app. `e2e/tuner.spec.ts` keeps that true.
+
+## Tests
+
+`npm run verify` runs the unit tests, the build and the browser tests. It must pass before a pull request.
 
 ## Media Session (lockscreen)
 
