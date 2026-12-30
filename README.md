@@ -28,11 +28,11 @@ Open Morbital is a static frontend. Outbound network traffic is limited to:
 
 | Origin | When | Why |
 |---|---|---|
-| `fonts.googleapis.com`, `fonts.gstatic.com` | App boot | Inter + JetBrains Mono CSS/woff2 |
-| `www.youtube-nocookie.com`, `www.youtube.com` | Only when you load a YouTube track | Iframe player + IFrame API |
+| `www.youtube-nocookie.com`, `www.youtube.com` | Only when you load a YouTube track | Iframe player, IFrame API and the video's title |
 | `i.ytimg.com` | Only when a YouTube track is loaded | Album-art thumbnail |
+| The radio station, or the address you paste | Only when you play it | The sound itself |
 
-Any other outbound request is a bug — please report it via [SECURITY.md](./SECURITY.md). The Content Security Policy in `index.html` enforces this whitelist; the browser will block anything else.
+Any other outbound request is a bug — please report it via [SECURITY.md](./SECURITY.md). The Content Security Policy enforces this list; sound may come from any `https` address, because you choose it. The same policy stands in `index.html` and `vercel.json`, and a test keeps the two alike.
 
 ## Keyboard Shortcuts
 
@@ -97,6 +97,16 @@ npm run preview
 ```
 
 The production files are written to `dist/`.
+
+## Host Your Own Copy
+
+The app is a set of static files; it needs no server, database or secret keys.
+
+**On Vercel:** import your fork as a new project. `vercel.json` already sets the build, the output folder and the security headers, so there is nothing to fill in. Give it its own project and address: saved music belongs to the address it was saved on, and moving to another address starts with an empty library.
+
+**Anywhere else:** serve `dist/` over `https` (the microphone and offline use need it), send every unknown path to `index.html`, and send the headers listed in `vercel.json`.
+
+If you change the code and let others use it over a network, the AGPL asks you to offer them your source.
 
 ## Updating Dependencies Safely
 

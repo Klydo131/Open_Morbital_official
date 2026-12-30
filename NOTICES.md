@@ -16,8 +16,7 @@ removing the row.
 
 ## Bundled runtime components
 
-These are shipped as part of the application either through `npm install` or
-through the `public/vendor/` directory.
+These are shipped as part of the application through `npm install`.
 
 | Component | License | Notes |
 |---|---|---|

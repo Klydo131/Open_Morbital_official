@@ -14,7 +14,7 @@ This file is the developer's tour of the codebase. It is intentionally short. If
 | Icons | lucide-react |
 | Local storage | Dexie (IndexedDB wrapper) |
 | Audio metadata | jsmediatags |
-| Optional local transcoding | @ffmpeg/* (WASM, bundled to `public/vendor/ffmpeg/`) |
+| Optional local transcoding | @ffmpeg/* (WASM, bundled with the app, fetched on first use) |
 
 No backend. No telemetry SDK. No analytics. No login. Files stay on the user's device.
 
@@ -207,14 +207,11 @@ The hook safely no-ops in browsers without `mediaSession` support.
 
 ## Content Security Policy
 
-`index.html` ships a strict CSP via `<meta http-equiv="Content-Security-Policy">`. Summary:
+One strict policy stands in two places, `index.html` (for any host) and `vercel.json` (as a header). A browser obeys both at once, so they must say the same; `src/__tests__/policy.test.ts` keeps them alike.
 
-- `default-src 'self'`
-- `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com` — no analytics, no telemetry, no third-party API
-- `frame-src https://www.youtube-nocookie.com https://www.youtube.com` — for YouTube embed
-- `script-src 'self' https://www.youtube.com` — for the YouTube IFrame API
-- `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com` — required by Vite for `@fontsource` CSS injection
-- `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`
+- Only YouTube is allowed as a script, a frame and a connection, for its player and titles.
+- Sound may come from any `https` address, because the user chooses it (radio, pasted links).
+- `wasm-unsafe-eval` is for the local converter. No analytics, no telemetry, no third-party API.
 
 Do not loosen the CSP without a real feature request that fails in the browser console. No silent CSP expansion.
 

@@ -10,18 +10,16 @@ function getFileExt(fileName: string): string {
 async function getFfmpeg() {
   if (!ffmpegPromise) {
     ffmpegPromise = (async () => {
-      const [{ FFmpeg }, { toBlobURL }] = await Promise.all([
+      const [{ FFmpeg }, { default: coreURL }, { default: wasmURL }] = await Promise.all([
         import('@ffmpeg/ffmpeg'),
-        import('@ffmpeg/util'),
+        import('@ffmpeg/core?url'),
+        import('@ffmpeg/core/wasm?url'),
       ]);
       const ffmpeg = new FFmpeg();
-      const workerURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd/814.ffmpeg.js';
-      const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
-
+      // The app's own copy: nothing is fetched from another site.
       const loaded = await ffmpeg.load({
-        classWorkerURL: await toBlobURL(workerURL, 'text/javascript'),
-        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+        coreURL: new URL(coreURL, window.location.origin).href,
+        wasmURL: new URL(wasmURL, window.location.origin).href,
       });
 
       if (!loaded && !ffmpeg.loaded) {
@@ -30,6 +28,8 @@ async function getFfmpeg() {
 
       return ffmpeg;
     })();
+    // A failed download may be tried again.
+    ffmpegPromise.catch(() => { ffmpegPromise = null; });
   }
 
   return ffmpegPromise;

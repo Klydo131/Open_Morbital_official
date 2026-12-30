@@ -31,20 +31,19 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
+        globIgnores: ['**/ffmpeg-core*'],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            // The converter is large: kept after its first use, not before.
+            urlPattern: /\/assets\/ffmpeg-core[^/]*\.(js|wasm)$/,
             handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+            options: { cacheName: 'converter-cache', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
           },
         ],
       },
     }),
   ],
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
   build: {
     outDir: 'dist',
     sourcemap: false,
