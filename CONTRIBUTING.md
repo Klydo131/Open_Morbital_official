@@ -1,6 +1,12 @@
 # Contributing to Open Morbital
 
-Thanks for your interest. Open Morbital is a local-first music player. Contributions are welcome, but the project moves slowly on purpose — every PR is reviewed against a small set of hard rules before it can land.
+Thanks for your interest. Open Morbital is a local-first music player.
+
+**Code contributions are paused for now.** We are preparing a short contributor agreement, so that everybody's rights are clear before their code goes in. Until then we cannot merge pull requests from outside. This is not about your work.
+
+**What helps most today:** bug reports with steps to repeat them, ideas, and telling us what is hard to use, above all with a keyboard, a screen reader or an old phone. Please open an issue. You are free to fork and change the project under its license at any time.
+
+The rules below still describe how the project works, and will apply again when contributions reopen.
 
 ## Project posture
 
@@ -33,7 +39,7 @@ npm run verify
 
 It runs the unit tests, the type check and build, and the browser tests. It must exit 0. A fix comes with a test that failed before it.
 
-## What we accept
+## What we accept (when contributions reopen)
 
 - Bug fixes with a clear reproduction.
 - Accessibility improvements (keyboard, screen reader, contrast).
@@ -68,7 +74,7 @@ By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md). 
 
 ## License
 
-Open Morbital is AGPL-3.0-or-later. By submitting a PR you agree your contribution is licensed under the same terms. If you do not own the code you are submitting, do not submit it.
+Open Morbital is AGPL-3.0-or-later. Please do not send code until the contributor agreement is ready.
 
 ## Security
 
