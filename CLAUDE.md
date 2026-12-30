@@ -14,7 +14,7 @@ This file is the developer's tour of the codebase. It is intentionally short. If
 | Icons | lucide-react |
 | Local storage | Dexie (IndexedDB wrapper) |
 | Audio metadata | jsmediatags |
-| Optional local transcoding | @ffmpeg/* (WASM, bundled to `public/vendor/ffmpeg/`) |
+| Optional local transcoding | @ffmpeg/* (WASM, bundled with the app, fetched on first use) |
 
 No backend. No telemetry SDK. No analytics. No login. Files stay on the user's device.
 
@@ -34,6 +34,7 @@ src/
 │   ├── mobile/               Mobile-specific tab views (Library, Queue, Settings, Vault, Tutorial, UpdatesPopover)
 │   ├── import/               DropZone, ImportMusicPanel
 │   ├── queue/                QueueItem
+│   ├── tuner/                TunerPanel
 │   ├── bluetooth/            BluetoothPanel (Web Share + Web Bluetooth — opt-in)
 │   └── shared/               ConfirmDialog, Toast, UpdatesPanel, UpdateHistoryModal, FeedbackPanel, KeyboardHelp
 │
@@ -45,6 +46,7 @@ src/
 │   ├── storage/              db (track metadata, Dexie), vaultDb (Pod persistent library), sessionQueue,
 │   │                         useStorageEstimate, useContentStorage
 │   ├── download/             downloadTrack (save-as helper)
+│   ├── tuner/                pitch, steady, instruments, listen (the microphone)
 │   └── keyboard/             useGlobalShortcuts (Space, arrows, M, S, R, ?, Esc)
 │
 ├── store/
@@ -169,6 +171,17 @@ Sonata aliases (used by every component): `--sonata-bg`, `--sonata-panel`, `--so
 
 Inputs (`<input>`, `<textarea>`, `contenteditable`) are ignored — typing in the library search will not pause playback.
 
+## Tuner
+
+- `core/tuner/pitch.ts` finds one note: McLeod's method for which note, then the phase of each overtone for how exactly. It reads the last third of a second and keeps nothing.
+- `core/tuner/steady.ts` keeps the reading calm; `core/tuner/instruments.ts` holds the tunings and the words; `core/tuner/listen.ts` is the only place that opens the microphone.
+- "In tune" is within 3 cents, about what people can hear.
+- The microphone opens on Start only and must always be released: Stop, leaving the tuner, hiding the app. `e2e/tuner.spec.ts` keeps that true.
+
+## Tests
+
+`npm run verify` runs the unit tests, the build and the browser tests. It must pass before a pull request.
+
 ## Media Session (lockscreen)
 
 `core/audio/useMediaSession.ts` is wired in `App.tsx`. On every track change it sets `navigator.mediaSession.metadata` (title, artist, album, artwork) and registers action handlers for play, pause, next, previous, seek. Lockscreen / OS media keys / Bluetooth media buttons all flow through this hook.
@@ -194,14 +207,11 @@ The hook safely no-ops in browsers without `mediaSession` support.
 
 ## Content Security Policy
 
-`index.html` ships a strict CSP via `<meta http-equiv="Content-Security-Policy">`. Summary:
+One strict policy stands in two places, `index.html` (for any host) and `vercel.json` (as a header). A browser obeys both at once, so they must say the same; `src/__tests__/policy.test.ts` keeps them alike.
 
-- `default-src 'self'`
-- `connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com` — no analytics, no telemetry, no third-party API
-- `frame-src https://www.youtube-nocookie.com https://www.youtube.com` — for YouTube embed
-- `script-src 'self' https://www.youtube.com` — for the YouTube IFrame API
-- `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com` — required by Vite for `@fontsource` CSS injection
-- `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`
+- Only YouTube is allowed as a script, a frame and a connection, for its player and titles.
+- Sound may come from any `https` address, because the user chooses it (radio, pasted links).
+- `wasm-unsafe-eval` is for the local converter. No analytics, no telemetry, no third-party API.
 
 Do not loosen the CSP without a real feature request that fails in the browser console. No silent CSP expansion.
 

@@ -16,8 +16,7 @@ removing the row.
 
 ## Bundled runtime components
 
-These are shipped as part of the application either through `npm install` or
-through the `public/vendor/` directory.
+These are shipped as part of the application through `npm install`.
 
 | Component | License | Notes |
 |---|---|---|
@@ -40,6 +39,8 @@ runtime bundle.
 
 | Component | License |
 |---|---|
+| `vitest` | MIT |
+| `@playwright/test` | Apache-2.0 |
 | `vite` | MIT |
 | `@vitejs/plugin-react` | MIT |
 | `vite-plugin-pwa` | MIT |

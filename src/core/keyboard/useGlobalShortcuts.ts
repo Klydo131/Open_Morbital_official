@@ -43,6 +43,8 @@ export function useGlobalShortcuts(): {
       switch (e.key) {
         case ' ':
         case 'Spacebar':
+          // On a button, Space presses that button.
+          if (e.target instanceof Element && e.target.closest('button, a, select, summary, [role="button"]')) return;
           e.preventDefault();
           void audioTogglePlayback();
           return;

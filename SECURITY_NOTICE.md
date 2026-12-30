@@ -1,7 +1,7 @@
 # Security Notice and Acceptable Use
 
-This file is a **use-terms supplement** that ships alongside the MIT License.
-The MIT License governs distribution. This Notice describes the spirit in
+This file is a **use-terms supplement** that ships alongside the AGPL-3.0
+license. That license governs distribution. This Notice describes the spirit in
 which Open Morbital was built and the uses we ask you not to put it to.
 
 By using, forking, or building on this codebase, you are asked — not legally
@@ -35,7 +35,7 @@ Please do not use, fork, or repurpose this codebase for any of the following:
 | Bot-driven playback automation | Open Morbital is built for humans listening. No headless playback farms, no view-count manipulation. |
 | Scraping audio from YouTube, Spotify, or any platform | The embed APIs are not for download. Do not use this code's iframe handling as a starting point for stream extraction. |
 | DRM bypass | Open Morbital does not attempt to strip protection. Forks must not either. |
-| Surveillance or ambient listening | No microphone capture. No background audio recording. No room-monitoring. |
+| Surveillance or ambient listening | The microphone is used by the tuner only, after the user presses Start, and is released on Stop, on leaving the tuner and when the app is hidden. Its sound is measured on the device and forgotten: never recorded, stored or sent. No background audio recording. No room-monitoring. |
 | Phishing or credential harvesting | No fake login screens dressed in this UI. |
 | Silent file upload | Local files stay on the user's device. A fork that silently uploads them to a server is breaking the spirit of this code. |
 | Mass distribution of unlicensed media | Open Morbital plays your own files. It is not a piracy distribution tool. |
@@ -100,7 +100,7 @@ vulnerability is widely known.
 
 ## 6. No warranty
 
-This code is provided under the MIT License. There is no warranty of any
+This code is provided under the AGPL-3.0. There is no warranty of any
 kind, express or implied. The license text governs your legal rights. This
 Notice describes the social contract we hope you will choose to honor.
 

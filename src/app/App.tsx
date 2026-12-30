@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { DesktopShell } from '../components/layout/DesktopShell';
 import { MobileShell } from '../components/layout/MobileShell';
@@ -9,7 +9,9 @@ import { PlaylistsRoute } from './routes/Playlists';
 import { SettingsRoute } from './routes/Settings';
 import { VaultRoute } from './routes/Vault';
 import { ComingSoonRoute } from './routes/ComingSoon';
+import { TunerPanel } from '../components/tuner/TunerPanel';
 import { RadioRoute } from './routes/Radio';
+import { useUIStore } from '../store/uiStore';
 import { usePlayerStore } from '../store/playerStore';
 import { loadSessionQueue } from '../core/storage/sessionQueue';
 import { useMediaSession } from '../core/audio/useMediaSession';
@@ -95,6 +97,7 @@ function DesktopApp() {
         <Route path="/playlists" element={<PlaylistsRoute />} />
         <Route path="/vault" element={<VaultRoute />} />
         <Route path="/radio" element={<RadioRoute />} />
+        <Route path="/tuner" element={<div className="sonata-route"><TunerPanel /></div>} />
         <Route path="/discover" element={<ComingSoonRoute feature="Discover" />} />
         <Route path="/karaoke" element={<ComingSoonRoute feature="Karaoke" />} />
         <Route path="/themes" element={<ComingSoonRoute feature="Themes" />} />
@@ -108,6 +111,12 @@ function DesktopApp() {
 function MorbitalApp() {
   const isMobile = useIsMobile();
   const { helpOpen, setHelpOpen } = useGlobalShortcuts();
+  // Turning a phone on its side can change the layout; the tuner stays open.
+  const navigate = useNavigate(), { pathname } = useLocation();
+  useEffect(() => {
+    if (!isMobile && useUIStore.getState().mobileActiveTab === 'tuner') { useUIStore.getState().setMobileActiveTab('player'); navigate('/tuner'); }
+    if (isMobile && pathname === '/tuner') { useUIStore.getState().setMobileActiveTab('tuner'); navigate('/', { replace: true }); }
+  }, [isMobile, navigate, pathname]);
   return (
     <>
       {isMobile ? <MobileShell /> : <DesktopApp />}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { create } from 'zustand';
 
-export type ActiveTab = 'player' | 'library' | 'vault' | 'queue' | 'settings';
+export type ActiveTab = 'player' | 'library' | 'vault' | 'queue' | 'settings' | 'tuner';
 export type Theme = 'dark' | 'light';
 
 type UIState = {

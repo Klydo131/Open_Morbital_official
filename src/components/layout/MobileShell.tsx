@@ -10,6 +10,7 @@ import { MobileLibraryView } from '../mobile/MobileLibraryView';
 import { MobileQueueView } from '../mobile/MobileQueueView';
 import { MobileSettingsView } from '../mobile/MobileSettingsView';
 import { MobileVaultView } from '../mobile/MobileVaultView';
+import { TunerPanel } from '../tuner/TunerPanel';
 import { MobileTutorial } from '../mobile/MobileTutorial';
 import { Toast } from '../shared/Toast';
 
@@ -83,6 +84,7 @@ export function MobileShell() {
         {mobileActiveTab === 'queue' && <MobileQueueView />}
         {mobileActiveTab === 'settings' && <MobileSettingsView />}
         {mobileActiveTab === 'vault' && <MobileVaultView />}
+        {mobileActiveTab === 'tuner' && <TunerPanel />}
       </div>
 
       {/* Bottom tabs */}
@@ -124,15 +126,18 @@ export function MobileShell() {
               <div className="sonata-sidebar__logo">OPEN MORBITAL</div>
               <div className="sonata-sidebar__tagline">RETRO WAVE PLAYER</div>
             </div>
-            {/* Menu items mirror the sidebar nav — tap to dismiss */}
-            {(['Now Playing', 'Library', 'Playlists', 'Radio', 'Discover', 'Karaoke', 'Themes', 'Settings'] as const).map((label) => (
+            {/* Only what works on a phone: a button that does nothing is worse than none. */}
+            {(['Now Playing', 'Library', 'Vault', 'Queue', 'Tuner', 'Settings'] as const).map((label) => (
               <button
                 key={label}
                 className="sonata-nav-item"
                 onClick={() => {
                   if (label === 'Now Playing') setMobileActiveTab('player');
                   if (label === 'Library') setMobileActiveTab('library');
-                  if (label === 'Themes' || label === 'Settings') setMobileActiveTab('settings');
+                  if (label === 'Vault') setMobileActiveTab('vault');
+                  if (label === 'Queue') setMobileActiveTab('queue');
+                  if (label === 'Tuner') setMobileActiveTab('tuner');
+                  if (label === 'Settings') setMobileActiveTab('settings');
                   setMobileMenuOpen(false);
                 }}
               >

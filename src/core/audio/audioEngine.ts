@@ -161,8 +161,8 @@ async function playTrackSourcesWithFallback(audio: HTMLMediaElement, track: Morb
 
   if (fallbackDataUrl) {
     try {
-      await trySource(fallbackDataUrl);
-      return;
+      // False when it was tried above already: then it is the converter's turn.
+      if (await trySource(fallbackDataUrl)) return;
     } catch {
       // If the browser still cannot decode the bytes, try local transcoding.
     }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
   Music2, Library, ListMusic, Radio, Compass, Mic2,
-  Palette, Settings, HardDrive,
+  Palette, Settings, HardDrive, Gauge,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { ImportMusicPanel } from '../import/ImportMusicPanel';
@@ -18,6 +18,7 @@ const NAV_ITEMS: NavEntry[] = [
   { to: '/playlists', icon: <ListMusic size={15} />, label: 'Playlists' },
   { to: '/vault',     icon: <HardDrive size={15} />, label: 'Pod' },
   { to: '/radio',     icon: <Radio size={15} />,     label: 'Radio' },
+  { to: '/tuner',     icon: <Gauge size={15} />,     label: 'Tuner' },
   { to: '/discover',  icon: <Compass size={15} />,   label: 'Discover' },
   { to: '/karaoke',   icon: <Mic2 size={15} />,      label: 'Karaoke' },
   { to: '/themes',    icon: <Palette size={15} />,   label: 'Themes' },

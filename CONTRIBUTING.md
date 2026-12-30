@@ -21,7 +21,7 @@ A PR that adds any of those things will not be merged. There is no "opt-in telem
 
 ## Local dev setup
 
-You need Node 18+ and npm.
+You need Node 22+ and npm.
 
 ```
 git clone https://github.com/Klydo131/Open_Morbital_official.git
@@ -33,11 +33,11 @@ npm run dev
 To verify a clean build before opening a PR:
 
 ```
-npx tsc --noEmit
-npm run build
+npx playwright install chromium   # once
+npm run verify
 ```
 
-Both must exit 0.
+It runs the unit tests, the type check and build, and the browser tests. It must exit 0. A fix comes with a test that failed before it.
 
 ## What we accept (when contributions reopen)
 
