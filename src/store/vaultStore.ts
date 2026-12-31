@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { vaultDb, type VaultTrack, type VaultPlaylist, type WorkspaceFile, type WorkspaceFolder } from '../core/storage/vaultDb';
 import type { MorbitalTrack } from './playerStore';
+import { readAudioMetadata } from '../core/import/metadataService';
 
 type VaultState = {
   vaultTracks: VaultTrack[];
@@ -37,6 +38,12 @@ function detectMediaKind(fileName: string, mimeType: string): 'audio' | 'video' 
   return 'audio';
 }
 
+/** The file's own title, artist, album and cover, where it has them. */
+async function ownTags(blob: Blob): Promise<Partial<VaultTrack>> {
+  const found = await readAudioMetadata(blob).catch(() => ({}));
+  return { ...Object.fromEntries(Object.entries(found).filter(([, value]) => value)), tagsRead: true };
+}
+
 export const useVaultStore = create<VaultState & VaultActions>((set, get) => ({
   vaultTracks: [],
   vaultPlaylists: [],
@@ -53,6 +60,17 @@ export const useVaultStore = create<VaultState & VaultActions>((set, get) => ({
       vaultDb.workspace_folders.orderBy('createdAt').toArray(),
     ]);
     set({ vaultTracks, vaultPlaylists, workspaceFiles, workspaceFolders, initialized: true });
+
+    // Songs saved without their names are put right, one at a time, out of the way.
+    const unnamed = vaultTracks.filter((t) => !t.tagsRead && t.artist === 'Local file' && t.album === 'Unknown Album');
+    void (async () => {
+      for (const old of unnamed) {
+        const tags = await ownTags(old.blob);
+        // Nothing happens if the song was deleted while we were reading it.
+        if (!(await vaultDb.vault_tracks.update(old.id, tags))) continue;
+        set((s) => ({ vaultTracks: s.vaultTracks.map((t) => (t.id === old.id ? { ...t, ...tags } : t)) }));
+      }
+    })().catch(console.error);
   },
 
   saveTrackToVault: async (track: MorbitalTrack) => {
@@ -123,6 +141,7 @@ export const useVaultStore = create<VaultState & VaultActions>((set, get) => ({
         size: file.size,
         addedAt: Date.now(),
       };
+      Object.assign(track, await ownTags(file));
       await vaultDb.vault_tracks.put(track);
       saved.push(track);
       existing.add(file.name);

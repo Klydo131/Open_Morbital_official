@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { test, expect, type Page } from '@playwright/test';
-import { wav } from './files';
+import { taggedMp3, wav } from './files';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -41,4 +41,35 @@ test('a backup carries songs, playlists and documents to a new browser', async (
   await expect.poll(() => other.locator('audio').first().evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0);
   await other.getByRole('button', { name: 'Workspace' }).click();
   await expect(other.getByText('words.txt')).toBeVisible();
+});
+
+const names = (page: Page) => page.locator('.vault-track-row').first();
+
+test('a song saved straight to the Pod shows its own name, artist and cover', async ({ page }) => {
+  await page.goto('/vault');
+  await page.locator('.vault-music input[type=file]').setInputFiles({ name: '01-track.mp3', mimeType: 'audio/mpeg', buffer: taggedMp3('Slow River', 'The Ferrymen', 'Crossings') });
+  await expect(names(page).locator('.vault-track-row__title')).toHaveText('Slow River');
+  await expect(names(page).locator('.vault-track-row__meta')).toContainText('The Ferrymen');
+  await page.locator('.vault-track-row__play').click();
+  await page.getByRole('link', { name: 'Library' }).click();
+  await expect(page.locator('.sonata-track-card img')).toHaveAttribute('src', /^data:image\/png/);
+});
+
+test('a song saved before, without its names, is put right', async ({ page }) => {
+  await page.goto('/vault');
+  await expect(page.getByRole('heading', { name: 'Pod' })).toBeVisible();
+  // A record as the app used to write it.
+  await page.evaluate((bytes) => new Promise<void>((done, fail) => {
+    const open = indexedDB.open('sonata-vault');
+    open.onsuccess = () => {
+      const blob = new Blob([new Uint8Array(bytes)], { type: 'audio/mpeg' });
+      const t = open.result.transaction('vault_tracks', 'readwrite');
+      t.objectStore('vault_tracks').put({ id: 'old', title: '01-track', artist: 'Local file', album: 'Unknown Album', fileName: '01-track.mp3', blob, mimeType: 'audio/mpeg', mediaKind: 'audio', size: blob.size, addedAt: 1 });
+      t.oncomplete = () => { open.result.close(); done(); };
+      t.onerror = () => fail(t.error);
+    };
+  }), [...taggedMp3('Slow River', 'The Ferrymen', 'Crossings')]);
+  await page.reload();
+  await expect(names(page).locator('.vault-track-row__title')).toHaveText('Slow River');
+  await expect(names(page).locator('.vault-track-row__meta')).toContainText('The Ferrymen');
 });

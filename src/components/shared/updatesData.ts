@@ -10,6 +10,13 @@ export type UpdateEntry = {
 
 export const ALL_UPDATES: UpdateEntry[] = [
   {
+    id: 'u-20261231-tags',
+    date: '2026-12-31',
+    title: 'Saved Songs Keep Their Names',
+    body: 'Songs added straight to the Pod now show their title, artist, album and cover. Songs you saved earlier are put right the next time you open the Pod.',
+    tag: 'fixed',
+  },
+  {
     id: 'u-20261231-backup',
     date: '2026-12-31',
     title: 'Back Up Your Pod',

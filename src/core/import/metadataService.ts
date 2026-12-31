@@ -21,9 +21,11 @@ function pictureToDataUrl(picture?: PictureTag): string | undefined {
   return `data:${picture.format};base64,${window.btoa(binary)}`;
 }
 
-export function readAudioMetadata(file: File): Promise<AudioMetadata> {
+export function readAudioMetadata(file: Blob): Promise<AudioMetadata> {
   return new Promise((resolve) => {
-    jsmediatags.read(file, {
+    // A damaged file can leave the reader silent for ever; saving must not wait on it.
+    setTimeout(() => resolve({}), 5000);
+    jsmediatags.read(file as File, {
       onSuccess: ({ tags }: { tags: Record<string, unknown> }) => {
         resolve({
           title: tags['title'] as string | undefined,
