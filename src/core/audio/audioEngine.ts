@@ -399,7 +399,9 @@ export function useAudioEngine() {
   function handleEnded() {
     clearPosition(usePlayerStore.getState().currentTrack?.id);
     setCurrentTime(0);
-    if (!usePlayerStore.getState().isRepeatOn) {
+    // With one song there is no next one: it stays where it is, stopped.
+    const { isRepeatOn: repeating, queue } = usePlayerStore.getState();
+    if (!repeating && queue.length > 1) {
       // onPause fires just before onEnded (browser pauses at track end) and sets
       // isPlaying=false. Re-arm it so the useAudioEngine effect sees wasPlaying=true
       // and auto-starts the next track.

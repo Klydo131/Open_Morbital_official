@@ -10,6 +10,13 @@ export type UpdateEntry = {
 
 export const ALL_UPDATES: UpdateEntry[] = [
   {
+    id: 'u-20261231-lockscreen',
+    date: '2026-12-31',
+    title: 'Better Lock Screen Controls',
+    body: 'The lock screen can show where a song is and move within it, where your device allows. Play only plays and pause only pauses. A single song that ends now shows as stopped.',
+    tag: 'improved',
+  },
+  {
     id: 'u-20261231-tags',
     date: '2026-12-31',
     title: 'Saved Songs Keep Their Names',
