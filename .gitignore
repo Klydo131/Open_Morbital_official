@@ -38,3 +38,6 @@ Thumbs.db
 *.tmp.md
 test-results/
 playwright-report/
+
+# A person's own saved music, never for the repository
+*.morbital

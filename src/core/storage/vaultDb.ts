@@ -14,6 +14,8 @@ export type VaultTrack = {
   duration?: number;
   size: number;
   addedAt: number;
+  /** The file's own tags were looked at. */
+  tagsRead?: boolean;
 };
 
 export type VaultPlaylist = {

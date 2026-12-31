@@ -44,6 +44,7 @@ src/
 │   │                         usePersistence (volume/repeat)
 │   ├── import/               useIngest (file drop + URL parser), metadataService (ID3/MP4 tags)
 │   ├── storage/              db (track metadata, Dexie), vaultDb (Pod persistent library), sessionQueue,
+│   │                         backup + backupFile (save the Pod to one file and put it back),
 │   │                         useStorageEstimate, useContentStorage
 │   ├── download/             downloadTrack (save-as helper)
 │   ├── tuner/                pitch, steady, instruments, listen (the microphone)

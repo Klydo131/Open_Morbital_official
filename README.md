@@ -6,6 +6,7 @@ Open Morbital is a local-first retro-wave music player that runs in the browser.
 
 - Plays local audio and video files: MP3, FLAC, WAV, M4A, AAC, OGG, OPUS, MP4, and WebM.
 - Saves a personal library on the user's own device with IndexedDB.
+- Backs that library up to one file, and restores it on another device or address.
 - Plays YouTube links inside the app.
 - Provides an offline-capable PWA build for supported browsers.
 - Includes online radio and shuffled playback from saved tracks.

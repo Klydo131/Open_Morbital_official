@@ -5,6 +5,7 @@ import { useUIStore } from '../../store/uiStore';
 import { BluetoothPanel } from '../bluetooth/BluetoothPanel';
 import { UpdateHistoryModal } from '../shared/UpdateHistoryModal';
 import { FeedbackPanel } from '../shared/FeedbackPanel';
+import { BackupPanel } from '../shared/BackupPanel';
 import { hasUnread, subscribeUnread } from '../shared/updatesData';
 
 export function MobileSettingsView() {
@@ -97,6 +98,8 @@ export function MobileSettingsView() {
           </div>
         </div>
       </div>
+
+      <BackupPanel />
 
       <BluetoothPanel />
 

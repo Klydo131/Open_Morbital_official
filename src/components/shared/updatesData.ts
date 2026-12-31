@@ -10,6 +10,14 @@ export type UpdateEntry = {
 
 export const ALL_UPDATES: UpdateEntry[] = [
   {
+    id: 'u-20261231-backup',
+    date: '2026-12-31',
+    title: 'Back Up Your Pod',
+    body: 'Settings can now save your music, documents and playlists to one file, and put them back on another phone or web address. Restoring only adds; it never removes.',
+    tag: 'new',
+    milestone: true,
+  },
+  {
     id: 'u-20261229-tuner',
     date: '2026-12-29',
     title: 'A Tuner',

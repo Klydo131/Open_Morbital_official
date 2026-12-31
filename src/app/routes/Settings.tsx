@@ -5,6 +5,7 @@ import { usePlayerStore } from '../../store/playerStore';
 import { BluetoothPanel } from '../../components/bluetooth/BluetoothPanel';
 import { UpdateHistoryModal } from '../../components/shared/UpdateHistoryModal';
 import { FeedbackPanel } from '../../components/shared/FeedbackPanel';
+import { BackupPanel } from '../../components/shared/BackupPanel';
 
 export function SettingsRoute() {
   const clearQueue = usePlayerStore((s) => s.clearQueue);
@@ -69,6 +70,8 @@ export function SettingsRoute() {
           </button>
         </div>
       </div>
+
+      <BackupPanel />
 
       <BluetoothPanel />
 
