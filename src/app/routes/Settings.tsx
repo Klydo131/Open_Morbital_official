@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useState } from 'react';
 import { clearAllData } from '../../core/storage/db';
+import { vaultDb } from '../../core/storage/vaultDb';
+import { clearSessionQueue } from '../../core/storage/sessionQueue';
+import { useVaultStore } from '../../store/vaultStore';
+import { SourcePanel } from '../../components/shared/SourcePanel';
 import { usePlayerStore } from '../../store/playerStore';
 import { BluetoothPanel } from '../../components/bluetooth/BluetoothPanel';
 import { UpdateHistoryModal } from '../../components/shared/UpdateHistoryModal';
@@ -13,8 +17,11 @@ export function SettingsRoute() {
   const [showHistory, setShowHistory] = useState(false);
 
   async function handleClearAll() {
+    if (!confirm('Delete the queue, all playlists, and every song and document saved in the Pod? This cannot be undone. Settings can save a backup first.')) return;
     clearQueue();
-    await clearAllData();
+    clearSessionQueue();
+    await Promise.all([clearAllData(), ...vaultDb.tables.map((table) => table.clear())]);
+    useVaultStore.setState({ vaultTracks: [], vaultPlaylists: [], workspaceFiles: [], workspaceFolders: [] });
     addToast('All local data cleared', 'success');
   }
 
@@ -44,7 +51,7 @@ export function SettingsRoute() {
         <div className="sonata-settings-row">
           <div>
             <div className="sonata-settings-row__label">Outbound network</div>
-            <div className="sonata-settings-row__sub">Only YouTube iframes you load and the Google Fonts CSS at startup.</div>
+            <div className="sonata-settings-row__sub">Only what you choose to play from the web: YouTube links and sound addresses.</div>
           </div>
           <span style={{ color: 'var(--sonata-green)', fontSize: 12 }}>Locked</span>
         </div>
@@ -62,7 +69,7 @@ export function SettingsRoute() {
         <div className="sonata-settings-row">
           <div>
             <div className="sonata-settings-row__label">Clear all local data</div>
-            <div className="sonata-settings-row__sub">Removes tracks, playlists, and saved state from IndexedDB.</div>
+            <div className="sonata-settings-row__sub">Removes the queue, playlists, and the music and documents saved in the Pod.</div>
           </div>
           <button className="sonata-btn sonata-btn--ghost sonata-btn--sm" onClick={() => void handleClearAll()}
             style={{ color: 'var(--sonata-pink)', borderColor: 'rgba(255,79,216,0.3)' }}>
@@ -119,6 +126,8 @@ export function SettingsRoute() {
           </div>
         </div>
       </div>
+
+      <SourcePanel />
 
       {showHistory && <UpdateHistoryModal onClose={() => setShowHistory(false)} variant="modal" />}
     </div>

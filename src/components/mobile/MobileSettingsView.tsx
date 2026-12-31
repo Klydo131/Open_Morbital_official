@@ -6,6 +6,7 @@ import { BluetoothPanel } from '../bluetooth/BluetoothPanel';
 import { UpdateHistoryModal } from '../shared/UpdateHistoryModal';
 import { FeedbackPanel } from '../shared/FeedbackPanel';
 import { BackupPanel } from '../shared/BackupPanel';
+import { SourcePanel } from '../shared/SourcePanel';
 import { hasUnread, subscribeUnread } from '../shared/updatesData';
 
 export function MobileSettingsView() {
@@ -104,6 +105,8 @@ export function MobileSettingsView() {
       <BluetoothPanel />
 
       <FeedbackPanel />
+
+      <SourcePanel />
 
       {showHistory && <UpdateHistoryModal onClose={() => setShowHistory(false)} variant="sheet" />}
     </div>

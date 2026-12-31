@@ -89,3 +89,25 @@ test('two documents that only look alike are both restored, and empty folders co
   await page.getByTestId('restore-file').setInputFiles(await file(packBackup({ tracks: [], playlists: [], mixes: [], folders, files: [note('c', 'aaaa'), note('d', 'cccc')] })));
   await expect(page.getByText('Restored 1 document.')).toBeVisible();
 });
+
+test('clearing all data asks first, and then removes the saved music too', async ({ page }) => {
+  await addMusic(page);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  page.once('dialog', (d) => void d.dismiss());
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await page.goto('/vault');
+  await expect(page.locator('.vault-track-row')).toHaveCount(1);
+
+  await page.getByRole('link', { name: 'Settings' }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page.getByText('All local data cleared')).toBeVisible();
+  await page.goto('/vault');
+  await expect(page.getByRole('button', { name: 'All Tracks (0)' })).toBeVisible();
+});
+
+test('settings say where the source and licences are', async ({ page }) => {
+  await page.goto('/settings');
+  await expect(page.getByRole('link', { name: 'Source code and licences' })).toHaveAttribute('href', 'https://github.com/Klydo131/Open_Morbital_official');
+  await expect(page.getByText('Google Fonts')).toHaveCount(0);
+});
