@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useRef, useState } from 'react';
 import { makeBackup, restoreBackup, type Restored } from '../../core/storage/backup';
+import { BackupError } from '../../core/storage/backupFile';
 import { useVaultStore } from '../../store/vaultStore';
 import { usePlayerStore } from '../../store/playerStore';
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-function summary({ songs, documents, playlists, skipped }: Restored): string {
-  const parts = [songs && count(songs, 'song'), documents && count(documents, 'document'), playlists && count(playlists, 'playlist')].filter(Boolean) as string[];
-  const left = skipped ? ` ${count(skipped, 'file')} of an unsupported type ${skipped === 1 ? 'was' : 'were'} left out.` : '';
-  if (!parts.length) return `Everything in this backup is already here.${left}`;
+function summary({ songs, documents, playlists, folders, mixesFailed }: Restored): string {
+  const parts = [songs && count(songs, 'song'), documents && count(documents, 'document'), playlists && count(playlists, 'playlist'), folders && count(folders, 'folder')].filter(Boolean) as string[];
+  const left = mixesFailed ? ' The playlists on the Playlists page could not be restored; try again.' : '';
+  if (!parts.length) return mixesFailed ? left.trim() : 'Everything in this backup is already here.';
   const last = parts.pop()!;
   return `Restored ${parts.length ? `${parts.join(', ')} and ` : ''}${last}.${left}`;
 }
+
+const isFull = (error: unknown): boolean =>
+  error instanceof Error && (/quota/i.test(`${error.name} ${error.message}`) || isFull((error as { inner?: unknown }).inner));
 
 export function BackupPanel() {
   const addToast = usePlayerStore((s) => s.addToast);
@@ -22,7 +26,10 @@ export function BackupPanel() {
   async function run(work: () => Promise<void>, failed: string) {
     setBusy(true);
     try { await work(); }
-    catch (error) { addToast(error instanceof Error && error.message ? error.message : failed, 'error'); }
+    catch (error) {
+      console.error(error);
+      addToast(error instanceof BackupError ? error.message : isFull(error) ? 'There is not enough free space. Nothing was restored.' : failed, 'error');
+    }
     finally { setBusy(false); }
   }
 
@@ -43,8 +50,8 @@ export function BackupPanel() {
       useVaultStore.setState({ initialized: false });
       await useVaultStore.getState().init();
     }
-    addToast(summary(done), 'success');
-  }, 'The backup could not be restored. Is there enough free space?');
+    addToast(summary(done), done.mixesFailed ? 'error' : 'success');
+  }, 'The backup could not be restored.');
 
   return (
     <div className="sonata-settings-section">
@@ -52,7 +59,7 @@ export function BackupPanel() {
       <div className="sonata-settings-row">
         <div>
           <div className="sonata-settings-row__label">Back up the Pod</div>
-          <div className="sonata-settings-row__sub">Saved music, documents and playlists in one file. Keep it somewhere safe.</div>
+          <div className="sonata-settings-row__sub">Saved music, documents and playlists in one file. Only songs saved to the Pod are included.</div>
         </div>
         <button className="sonata-btn sonata-btn--ghost sonata-btn--sm" disabled={busy} onClick={() => void save()}>Save backup</button>
       </div>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { test, expect, type Page } from '@playwright/test';
 import { taggedMp3, wav } from './files';
+import { packBackup } from '../src/core/storage/backupFile';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -72,4 +73,19 @@ test('a song saved before, without its names, is put right', async ({ page }) =>
   await page.reload();
   await expect(names(page).locator('.vault-track-row__title')).toHaveText('Slow River');
   await expect(names(page).locator('.vault-track-row__meta')).toContainText('The Ferrymen');
+});
+
+const file = async (backup: Blob) => ({ name: 'b.morbital', mimeType: 'application/octet-stream', buffer: Buffer.from(await backup.arrayBuffer()) });
+const note = (id: string, words: string, folderId?: string) => ({ id, name: 'notes.txt', blob: new Blob([words]), mimeType: 'text/plain', size: words.length, addedAt: 1, folderId });
+
+test('two documents that only look alike are both restored, and empty folders count', async ({ page }) => {
+  await page.goto('/settings');
+  const folders = [{ id: 'f1', name: 'One', createdAt: 1 }];
+  await page.getByTestId('restore-file').setInputFiles(await file(packBackup({ tracks: [], playlists: [], mixes: [], folders, files: [] })));
+  await expect(page.getByText('Restored 1 folder.')).toBeVisible();
+  await page.getByTestId('restore-file').setInputFiles(await file(packBackup({ tracks: [], playlists: [], mixes: [], folders, files: [note('a', 'aaaa'), note('b', 'bbbb')] })));
+  await expect(page.getByText('Restored 2 documents.')).toBeVisible();
+  // The same words under a new id are the same document; other words are not.
+  await page.getByTestId('restore-file').setInputFiles(await file(packBackup({ tracks: [], playlists: [], mixes: [], folders, files: [note('c', 'aaaa'), note('d', 'cccc')] })));
+  await expect(page.getByText('Restored 1 document.')).toBeVisible();
 });

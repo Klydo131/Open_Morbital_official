@@ -18,7 +18,9 @@ function pictureToDataUrl(picture?: PictureTag): string | undefined {
   const bytes = new Uint8Array(picture.data);
   let binary = '';
   bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return `data:${picture.format};base64,${window.btoa(binary)}`;
+  // Older tags name only "JPG" or "PNG"; a browser expects "image/…".
+  const format = picture.format.includes('/') ? picture.format : `image/${picture.format.toLowerCase().replace('jpg', 'jpeg')}`;
+  return `data:${format};base64,${window.btoa(binary)}`;
 }
 
 export function readAudioMetadata(file: Blob): Promise<AudioMetadata> {

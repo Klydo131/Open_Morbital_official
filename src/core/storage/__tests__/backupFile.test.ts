@@ -26,11 +26,28 @@ describe('a backup file', () => {
     await expect(readBackup(whole.slice(0, 40), ORIGIN)).rejects.toThrow('incomplete or damaged');
   });
 
-  it('cannot bring in a document that would run as a page', async () => {
-    const bad = data({ files: [doc({ name: 'page.html', mimeType: 'text/html' }), doc({ id: 'd2', mimeType: 'text/html' })] });
-    const back = await readBackup(packBackup(bad), ORIGIN);
-    expect(back.files.map((f) => [f.name, f.mimeType, f.blob.type])).toEqual([['notes.txt', 'text/plain', 'text/plain']]);
-    expect(back.skipped).toBe(1);
+  it('brings back every document, and none of them can run as a page', async () => {
+    const names = ['page.html', 'photo.png', 'readme.md', 'a.constructor', 'b.__proto__', 'notes.txt'];
+    const back = await readBackup(packBackup(data({ files: names.map((name, i) => doc({ id: `d${i}`, name, mimeType: 'text/html' })) })), ORIGIN);
+    expect(back.files.map((f) => f.name)).toEqual(names);
+    expect(back.files.map((f) => f.blob.type)).toEqual([...names.slice(1).map(() => 'application/octet-stream'), 'text/plain']);
+    expect(await back.files[0].blob.text()).toBe('words');
+  });
+
+  it('keeps cover art as old taggers wrote it, and stores each picture once', async () => {
+    const art = `data:image/png;base64,${'A'.repeat(100_000)}`;
+    const many = Array.from({ length: 50 }, (_, i) => song({ id: `s${i}`, albumArt: art }));
+    const file = packBackup(data({ tracks: [...many, song({ id: 'old', albumArt: 'data:JPG;base64,AAAA' })] }));
+    expect(file.size).toBeLessThan(200_000);
+    const back = await readBackup(file, ORIGIN);
+    expect(back.tracks[49].albumArt).toBe(art);
+    expect(back.tracks[50].albumArt).toBe('data:image/jpeg;base64,AAAA');
+    expect(await back.tracks[50].blob.text()).toBe('la la la');
+  });
+
+  it('works out a missing audio type from the file name', async () => {
+    const back = await readBackup(packBackup(data({ tracks: [song({ fileName: 'a.flac', mimeType: 'application/octet-stream' })] })), ORIGIN);
+    expect(back.tracks[0].mimeType).toBe('audio/flac');
   });
 
   it('keeps only safe addresses, and points YouTube at this site', async () => {
